@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Shield, AlertCircle } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { auth } from '../firebase';
+import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { useAuth } from '../contexts/AuthContext';
 
 export function LoginPage() {
@@ -22,71 +23,15 @@ export function LoginPage() {
   }, [user, navigate, location]);
 
   const handleGoogleLogin = async () => {
-    if (!supabase) {
-      setError('Supabase não está configurado.');
-      return;
-    }
-    
     setLoading(true);
     setError(null);
     
     try {
-      const isIframe = window !== window.top;
-      
-      if (isIframe) {
-        // Fluxo especial para Iframe (AI Studio)
-        const { data, error } = await supabase.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo: window.location.origin,
-            queryParams: {
-              access_type: 'offline',
-              prompt: 'consent',
-            },
-            skipBrowserRedirect: true, // Força não redirecionar
-          }
-        });
-        
-        if (error) throw error;
-        
-        if (data?.url) {
-          // Abre o popup
-          const popup = window.open(data.url, 'google-login', 'width=500,height=600');
-          
-          if (!popup) {
-            throw new Error('Por favor, permita popups para fazer login.');
-          }
-          
-          // Fica checando se o popup fechou
-          const checkPopup = setInterval(() => {
-            if (popup.closed) {
-              clearInterval(checkPopup);
-              setLoading(false);
-              // Quando o popup fechar, força uma atualização da sessão
-              supabase.auth.getSession().then(({ data: { session } }) => {
-                if (session) {
-                  const from = location.state?.from?.pathname || '/';
-                  navigate(from, { replace: true });
-                }
-              });
-            }
-          }, 1000);
-        }
-      } else {
-        // Fluxo normal (fora do iframe)
-        const { error } = await supabase.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo: window.location.origin,
-            queryParams: {
-              access_type: 'offline',
-              prompt: 'consent',
-            },
-          }
-        });
-        if (error) throw error;
-      }
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+      // O useEffect acima vai redirecionar automaticamente quando o 'user' for atualizado
     } catch (err: any) {
+      console.error(err);
       setError(err.message || 'Ocorreu um erro ao conectar com o Google.');
       setLoading(false);
     }

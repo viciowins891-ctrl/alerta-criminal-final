@@ -19,7 +19,6 @@ import { GamificationPage } from './pages/GamificationPage';
 import { ReferralPage } from './pages/ReferralPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { HelpPage } from './pages/HelpPage';
-import { isSupabaseConfigured } from './lib/supabase';
 import { CheckCircle2, XCircle } from 'lucide-react';
 
 // Protected Route Wrapper
@@ -43,26 +42,9 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 export default function App() {
-  const [showStatus, setShowStatus] = useState(true);
-  const isConnected = isSupabaseConfigured();
-
-  useEffect(() => {
-    // Hide the status toast after 5 seconds ONLY if connected
-    if (isConnected) {
-      const timer = setTimeout(() => setShowStatus(false), 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [isConnected]);
-
   return (
     <AuthProvider>
       <BrowserRouter>
-        {showStatus && (
-          <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2 px-4 py-3 rounded-full shadow-lg text-sm font-medium animate-fade-in transition-all ${isConnected ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
-            {isConnected ? <CheckCircle2 size={18} className="text-green-400" /> : <XCircle size={18} className="text-red-400" />}
-            {isConnected ? 'Supabase Conectado com Sucesso!' : 'Supabase não configurado.'}
-          </div>
-        )}
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={
