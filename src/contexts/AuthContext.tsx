@@ -32,6 +32,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
+      
+      if (session && window.opener) {
+        window.close();
+      }
     });
 
     // Listen for auth changes
@@ -39,6 +43,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
+      
+      // Se estivermos em um popup de login e o login foi bem sucedido, fecha o popup
+      if (session && window.opener) {
+        window.close();
+      }
     });
 
     return () => subscription.unsubscribe();

@@ -31,17 +31,61 @@ export function LoginPage() {
     setError(null);
     
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: window.location.origin,
-          queryParams: {
-            access_type: 'offline',
-            prompt: 'consent',
-          },
+      const isIframe = window !== window.top;
+      
+      if (isIframe) {
+        // Fluxo especial para Iframe (AI Studio)
+        const { data, error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: window.location.origin,
+            queryParams: {
+              access_type: 'offline',
+              prompt: 'consent',
+            },
+            skipBrowserRedirect: true, // Força não redirecionar
+          }
+        });
+        
+        if (error) throw error;
+        
+        if (data?.url) {
+          // Abre o popup
+          const popup = window.open(data.url, 'google-login', 'width=500,height=600');
+          
+          if (!popup) {
+            throw new Error('Por favor, permita popups para fazer login.');
+          }
+          
+          // Fica checando se o popup fechou
+          const checkPopup = setInterval(() => {
+            if (popup.closed) {
+              clearInterval(checkPopup);
+              setLoading(false);
+              // Quando o popup fechar, força uma atualização da sessão
+              supabase.auth.getSession().then(({ data: { session } }) => {
+                if (session) {
+                  const from = location.state?.from?.pathname || '/';
+                  navigate(from, { replace: true });
+                }
+              });
+            }
+          }, 1000);
         }
-      });
-      if (error) throw error;
+      } else {
+        // Fluxo normal (fora do iframe)
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: window.location.origin,
+            queryParams: {
+              access_type: 'offline',
+              prompt: 'consent',
+            },
+          }
+        });
+        if (error) throw error;
+      }
     } catch (err: any) {
       setError(err.message || 'Ocorreu um erro ao conectar com o Google.');
       setLoading(false);

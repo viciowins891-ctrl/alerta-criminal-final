@@ -188,7 +188,7 @@ export function MapPage() {
       </Map>
 
       {/* Floating Action Buttons */}
-      <div className="absolute bottom-[280px] right-4 flex flex-col gap-4 z-30 items-center">
+      <div className="absolute bottom-[220px] right-4 flex flex-col gap-4 z-30 items-center">
         <button 
           onClick={triggerGPS}
           className="bg-slate-900/80 backdrop-blur-md text-blue-400 p-3.5 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.5)] border border-white/10 hover:bg-slate-800 transition-colors flex items-center justify-center"
@@ -206,7 +206,7 @@ export function MapPage() {
       </div>
 
       {/* Bottom Sheet Summary */}
-      <div className="absolute bottom-0 left-0 right-0 bg-slate-950/80 backdrop-blur-xl rounded-t-[2.5rem] shadow-[0_-10px_40px_rgba(0,0,0,0.5)] p-6 pb-24 z-20 transition-transform transform translate-y-0 border-t border-white/10">
+      <div className="absolute bottom-0 left-0 right-0 bg-slate-950/80 backdrop-blur-xl rounded-t-[2.5rem] shadow-[0_-10px_40px_rgba(0,0,0,0.5)] p-6 pb-6 z-20 transition-transform transform translate-y-0 border-t border-white/10">
         <div className="w-12 h-1.5 bg-slate-700/50 rounded-full mx-auto mb-6" />
         <div className="flex justify-between items-start mb-4">
           <div>
